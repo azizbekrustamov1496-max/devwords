@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevWords — Dasturlash Inglizchasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0e14;
+  --surface: #16161f;
+  --surface2: #1e1e2a;
+  --border: #2a2a3a;
+  --accent: #7c6dfa;
+  --accent2: #fa6d8c;
+  --accent3: #6dfacc;
+  --accent4: #fac86d;
+  --text: #f0eeff;
+  --text2: #9090b0;
+  --text3: #5a5a7a;
+  --gold: #fac86d;
+  --green: #6dfacc;
+  --red: #fa6d8c;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+/* BG dots */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image: radial-gradient(circle at 1px 1px, #2a2a3a 1px, transparent 0);
+  background-size: 32px 32px;
+  pointer-events: none;
+}
+/* Glow blobs */
+body::after {
+  content: '';
+  position: fixed;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(124,109,250,0.08) 0%, transparent 70%);
+  top: -200px; left: -200px;
+  pointer-events: none; z-index: 0;
+}
+
+#app { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 0 16px 60px; }
+
+/* ── HEADER ── */
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 0 12px;
+}
+.logo { font-family: 'Space Mono', monospace; font-size: 20px; font-weight: 700; }
+.logo span { color: var(--accent); }
+.header-right { display: flex; align-items: center; gap: 16px; }
+.xp-badge {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 100px; padding: 6px 14px;
+  font-size: 13px; font-family: 'Space Mono', monospace;
+  color: var(--gold);
+}
+.streak-badge {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 100px; padding: 6px 14px;
+  font-size: 13px; color: var(--accent2);
+}
+
+/* ── SCREENS ── */
+.screen { display: none; }
+.screen.on { display: block; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── STATS GRID ── */
+.stats-row {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  margin: 16px 0 24px;
+}
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px;
+  text-align: center; transition: border-color 0.2s;
+}
+.stat-card:hover { border-color: var(--accent); }
+.stat-n { font-size: 26px; font-weight: 800; }
+.stat-l { font-size: 11px; color: var(--text2); margin-top: 2px; letter-spacing: 0.05em; text-transform: uppercase; }
+.stat-n.purple { color: var(--accent); }
+.stat-n.green { color: var(--green); }
+.stat-n.gold { color: var(--gold); }
+.stat-n.pink { color: var(--accent2); }
+
+/* ── SECTION TITLE ── */
+.section-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.section-title { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text2); }
+
+/* ── LEVEL GRID ── */
+.level-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px;
+  margin-bottom: 16px;
+}
+.lvl-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 12px; cursor: pointer;
+  transition: all 0.2s; position: relative; overflow: hidden;
+}
+.lvl-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(124,109,250,0.07) 0%, transparent 60%);
+  opacity: 0; transition: opacity 0.2s;
+}
+.lvl-card:hover::before { opacity: 1; }
+.lvl-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.lvl-card.done { border-color: rgba(109,250,204,0.35); }
+.lvl-card.done::before { background: linear-gradient(135deg, rgba(109,250,204,0.07) 0%, transparent 60%); opacity: 1; }
+.lvl-card.current { border-color: rgba(124,109,250,0.6); }
+.lvl-card.locked { opacity: 0.35; cursor: not-allowed; }
+.lvl-card.locked:hover { transform: none; border-color: var(--border); }
+.lvl-num { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--text3); margin-bottom: 4px; }
+.lvl-title { font-size: 12px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
+.lvl-stars { font-size: 12px; }
+.lvl-icon { font-size: 18px; margin-bottom: 2px; }
+.lvl-badge {
+  position: absolute; top: 8px; right: 8px;
+  width: 18px; height: 18px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+}
+.lvl-badge.done-b { background: rgba(109,250,204,0.2); color: var(--green); }
+.lvl-badge.cur-b { background: rgba(124,109,250,0.2); color: var(--accent); }
+.lvl-badge.lock-b { background: rgba(255,255,255,0.05); color: var(--text3); }
+
+/* ── LEVEL SCREEN ── */
+.level-header {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 16px;
+}
+.level-icon-big { font-size: 36px; }
+.level-info { flex: 1; }
+.level-num-label { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+.level-name { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+.level-count { font-size: 13px; color: var(--text2); }
+
+/* ── MODE BAR ── */
+.mode-bar { display: flex; gap: 8px; margin-bottom: 16px; }
+.mode-btn {
+  flex: 1; padding: 10px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); cursor: pointer; font-size: 13px;
+  font-family: 'Syne', sans-serif; font-weight: 600;
+  background: var(--surface); color: var(--text2);
+  transition: all 0.15s; letter-spacing: 0.02em;
+}
+.mode-btn:hover { border-color: var(--accent); color: var(--text); }
+.mode-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ── FLASH CARD ── */
+.flash-wrap {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 2rem; min-height: 220px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden;
+}
+.flash-wrap::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(124,109,250,0.05) 0%, rgba(250,109,140,0.05) 100%);
+}
+.flash-wrap:hover { border-color: var(--accent); }
+.flash-word { font-size: 2.4rem; font-weight: 800; text-align: center; z-index: 1; letter-spacing: -0.02em; }
+.flash-hint { font-size: 13px; color: var(--text3); margin-top: 10px; z-index: 1; font-family: 'Space Mono', monospace; }
+.flash-uz { font-size: 1.6rem; font-weight: 700; text-align: center; color: var(--accent); z-index: 1; }
+.flash-ex { font-size: 13px; color: var(--text2); text-align: center; margin-top: 10px; z-index: 1; font-style: italic; max-width: 400px; line-height: 1.6; }
+.flash-nav { display: flex; align-items: center; gap: 12px; justify-content: center; margin: 14px 0 10px; }
+.flash-count { font-family: 'Space Mono', monospace; font-size: 13px; color: var(--text2); min-width: 60px; text-align: center; }
+.flash-actions { display: none; gap: 12px; justify-content: center; margin-top: 6px; }
+.flash-actions.show { display: flex; }
+
+/* ── PROGRESS BAR ── */
+.pbar { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; margin-bottom: 16px; }
+.pfill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.4s ease; }
+
+/* ── QUIZ ── */
+.quiz-question {
+  font-size: 1.4rem; font-weight: 700; text-align: center;
+  margin-bottom: 24px; line-height: 1.4;
+}
+.quiz-audio-btn {
+  background: none; border: none; cursor: pointer; color: var(--text2);
+  font-size: 18px; vertical-align: middle; margin-left: 8px;
+  transition: color 0.15s;
+}
+.quiz-audio-btn:hover { color: var(--accent); }
+.quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.quiz-opt {
+  padding: 16px; border: 1px solid var(--border);
+  border-radius: var(--radius); cursor: pointer; font-size: 14px;
+  font-family: 'Syne', sans-serif; font-weight: 600;
+  background: var(--surface); color: var(--text);
+  transition: all 0.15s; text-align: center; line-height: 1.4;
+}
+.quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: rgba(124,109,250,0.08); }
+.quiz-opt.ok { background: rgba(109,250,204,0.12); border-color: var(--green); color: var(--green); }
+.quiz-opt.no { background: rgba(250,109,140,0.12); border-color: var(--red); color: var(--red); }
+.quiz-feedback { text-align: center; font-size: 13px; color: var(--text2); min-height: 20px; font-family: 'Space Mono', monospace; }
+
+/* ── RESULT ── */
+.result-box { text-align: center; padding: 2.5rem 1rem; }
+.result-score { font-size: 4rem; font-weight: 800; letter-spacing: -0.04em; }
+.result-stars { font-size: 2rem; margin: 8px 0; }
+.result-msg { color: var(--text2); margin-bottom: 8px; font-size: 15px; }
+.result-xp { font-family: 'Space Mono', monospace; font-size: 13px; color: var(--gold); margin-bottom: 24px; }
+
+/* ── WORDS LIST ── */
+.word-list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.word-row {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px 14px;
+  transition: border-color 0.15s;
+}
+.word-row:hover { border-color: var(--accent); }
+.w-en { font-weight: 700; font-size: 14px; flex: 1.2; }
+.w-uz { font-size: 13px; color: var(--accent); flex: 1; }
+.w-ex { font-size: 12px; color: var(--text3); flex: 2; font-style: italic; line-height: 1.5; }
+.audio-btn {
+  background: none; border: 1px solid var(--border);
+  border-radius: 6px; cursor: pointer; color: var(--text2);
+  font-size: 14px; padding: 5px 8px; transition: all 0.15s;
+  flex-shrink: 0;
+}
+.audio-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── CUSTOM SCREEN ── */
+.add-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+}
+.add-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.field-label { font-size: 11px; color: var(--text3); margin-bottom: 5px; letter-spacing: 0.07em; text-transform: uppercase; }
+input, select, textarea {
+  width: 100%; padding: 10px 14px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); font-size: 14px;
+  font-family: 'Syne', sans-serif; color: var(--text);
+  transition: border-color 0.15s; outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+select option { background: var(--surface2); }
+textarea { resize: none; height: 60px; grid-column: 1 / -1; }
+
+/* ── BUTTONS ── */
+.btn {
+  padding: 10px 20px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); cursor: pointer; font-size: 14px;
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  background: var(--surface); color: var(--text);
+  transition: all 0.15s; letter-spacing: 0.02em;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: #6a5de0; border-color: #6a5de0; }
+.btn.green-btn { background: rgba(109,250,204,0.1); border-color: var(--green); color: var(--green); }
+.btn.red-btn { background: rgba(250,109,140,0.08); border-color: var(--red); color: var(--red); }
+.btn.back { background: none; border-color: transparent; color: var(--text2); padding: 8px 0; }
+.btn.back:hover { color: var(--text); border-color: transparent; }
+.btn.sm { padding: 7px 14px; font-size: 12px; }
+
+/* ── DIVIDER ── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 30px; right: 24px;
+  background: var(--accent); color: #fff;
+  padding: 12px 20px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 700; z-index: 999;
+  transition: opacity 0.3s; box-shadow: 0 8px 32px rgba(124,109,250,0.3);
+}
+
+/* ── EMPTY ── */
+.empty { text-align: center; padding: 3rem; color: var(--text3); font-size: 14px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .add-grid { grid-template-columns: 1fr; }
+  .quiz-opts { grid-template-columns: 1fr; }
+  .level-grid { grid-template-columns: repeat(auto-fill, minmax(110px,1fr)); }
+  .w-ex { display: none; }
+  .flash-word { font-size: 1.8rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="logo">Dev<span>Words</span></div>
+    <div class="header-right">
+      <div class="streak-badge">🔥 <span id="h-streak">0</span> kun</div>
+      <div class="xp-badge">⚡ <span id="h-xp">0</span> XP</div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div id="s-home" class="screen on">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-n purple" id="st-lvl">1</div><div class="stat-l">Level</div></div>
+      <div class="stat-card"><div class="stat-n gold" id="st-words">0</div><div class="stat-l">So'zlar</div></div>
+      <div class="stat-card"><div class="stat-n green" id="st-done">0</div><div class="stat-l">Tugatilgan</div></div>
+      <div class="stat-card"><div class="stat-n pink" id="st-acc">0%</div><div class="stat-l">Aniqlik</div></div>
+    </div>
+    <div class="section-head">
+      <div class="section-title">Levellar</div>
+      <button class="btn sm primary" onclick="showScreen('s-custom')">+ So'z qo'shish</button>
+    </div>
+    <div class="level-grid" id="level-grid"></div>
+  </div>
+
+  <!-- LEVEL -->
+  <div id="s-level" class="screen">
+    <button class="btn back" onclick="showScreen('s-home')">← Orqaga</button>
+    <div class="level-header" id="lv-header"></div>
+    <div class="mode-bar">
+      <button class="mode-btn active" id="mb-flash" onclick="setMode('flash')">🃏 Flashcard</button>
+      <button class="mode-btn" id="mb-quiz" onclick="setMode('quiz')">🎯 Quiz</button>
+      <button class="mode-btn" id="mb-words" onclick="setMode('words')">📋 So'zlar</button>
+    </div>
+    <div id="lv-flash"></div>
+    <div id="lv-quiz" style="display:none"></div>
+    <div id="lv-words" style="display:none"></div>
+  </div>
+
+  <!-- CUSTOM -->
+  <div id="s-custom" class="screen">
+    <button class="btn back" onclick="showScreen('s-home')">← Orqaga</button>
+    <br><br>
+    <div class="add-card">
+      <div style="font-size:18px;font-weight:800;margin-bottom:16px;">Yangi so'z qo'shish</div>
+      <div class="add-grid">
+        <div><div class="field-label">Inglizcha so'z</div><input id="c-en" placeholder="masalan: variable" /></div>
+        <div><div class="field-label">O'zbekcha tarjima</div><input id="c-uz" placeholder="masalan: o'zgaruvchi" /></div>
+        <div style="grid-column:1/-1"><div class="field-label">Misol gap</div><textarea id="c-ex" placeholder="masalan: A variable stores a value in memory."></textarea></div>
+        <div><div class="field-label">Level</div><select id="c-lvl"></select></div>
+        <div><div class="field-label">Kategoriya</div>
+          <select id="c-cat">
+            <option value="general">Umumiy</option>
+            <option value="basics">Asoslar</option>
+            <option value="oop">OOP</option>
+            <option value="ds">Ma'lumotlar tuzilmasi</option>
+            <option value="algo">Algoritmlar</option>
+            <option value="web">Veb</option>
+            <option value="db">Ma'lumotlar bazasi</option>
+            <option value="git">Git</option>
+            <option value="net">Tarmoq</option>
+            <option value="os">Operatsion tizim</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn primary" onclick="addCustomWord()" style="width:100%;padding:12px;font-size:15px;">Qo'shish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LEVELS_META = [
+  {t:"O'zgaruvchilar",i:"📦"},{t:"Ma'lumot turlari",i:"🔢"},{t:"Operatorlar",i:"⚙️"},{t:"Shartlar",i:"🔀"},{t:"Sikllar",i:"🔄"},
+  {t:"Funksiyalar",i:"🧩"},{t:"Parametrlar",i:"📥"},{t:"Qaytarish",i:"📤"},{t:"Izohlar",i:"💬"},{t:"Chiqarish",i:"🖨️"},
+  {t:"Massivlar",i:"📚"},{t:"Ob'ektlar",i:"🏛️"},{t:"To'plamlar",i:"🗂️"},{t:"Lug'atlar",i:"📖"},{t:"Stek",i:"🥞"},
+  {t:"Navbat",i:"🚦"},{t:"Bog'langan ro'yxat",i:"⛓️"},{t:"Daraxt",i:"🌳"},{t:"Graf",i:"🕸️"},{t:"Heap",i:"⛰️"},
+  {t:"Sinf asoslari",i:"🏗️"},{t:"Meros olish",i:"🧬"},{t:"Polimorfizm",i:"🎭"},{t:"Inkapsulatsiya",i:"🔒"},{t:"Abstraksiya",i:"🎨"},
+  {t:"Interfeyslar",i:"🔌"},{t:"Konstruktor",i:"🏭"},{t:"Statik metodlar",i:"⚡"},{t:"Overloading",i:"⚖️"},{t:"Overriding",i:"✏️"},
+  {t:"Saralash 1",i:"📊"},{t:"Saralash 2",i:"📈"},{t:"Qidiruv",i:"🔍"},{t:"Rekursiya",i:"🌀"},{t:"Dinamik dasturlash",i:"🧠"},
+  {t:"Big O notatsiya",i:"📐"},{t:"Greedy",i:"🍀"},{t:"Backtracking",i:"↩️"},{t:"Divide & Conquer",i:"✂️"},{t:"Graph algoritmlar",i:"🗺️"},
+  {t:"HTML asoslari",i:"🌐"},{t:"CSS asoslari",i:"🎨"},{t:"JavaScript 1",i:"⭐"},{t:"JavaScript 2",i:"🌟"},{t:"DOM",i:"🌿"},
+  {t:"HTTP",i:"📡"},{t:"REST API",i:"🔗"},{t:"JSON",i:"📋"},{t:"Cookies",i:"🍪"},{t:"Veb xavfsizlik",i:"🛡️"},
+  {t:"SQL asoslari",i:"🗄️"},{t:"Jadvallar",i:"📊"},{t:"JOIN",i:"🔗"},{t:"Indekslar",i:"📌"},{t:"Tranzaksiyalar",i:"💳"},
+  {t:"NoSQL",i:"🍃"},{t:"MongoDB",i:"🌱"},{t:"ORM",i:"🔄"},{t:"DB dizayni",i:"🏗️"},{t:"Kesh",i:"⚡"},
+  {t:"Git asoslari",i:"📝"},{t:"Branch & Merge",i:"🌿"},{t:"Remote repo",i:"☁️"},{t:"Konfliktlar",i:"⚔️"},{t:"Git workflow",i:"🔄"},
+  {t:"Tarmoq asoslari",i:"🌐"},{t:"TCP/IP",i:"📡"},{t:"DNS",i:"🔮"},{t:"Xavfsizlik",i:"🔐"},{t:"API dizayni",i:"🏛️"},
+  {t:"OS asoslari",i:"💻"},{t:"Jarayonlar",i:"⚙️"},{t:"Xotira",i:"🧠"},{t:"Fayl tizimi",i:"📁"},{t:"Shell",i:"🖥️"},
+  {t:"Dizayn naqshlari 1",i:"🎯"},{t:"Dizayn naqshlari 2",i:"🏆"},{t:"SOLID",i:"💎"},{t:"Testing",i:"🧪"},{t:"CI/CD",i:"🚀"},
+  {t:"Docker",i:"🐳"},{t:"Linux",i:"🐧"},{t:"Regex",i:"🔣"},{t:"Xato boshqaruvi",i:"🚨"},{t:"Logging",i:"📜"},
+  {t:"Async dasturlash",i:"⏳"},{t:"Concurrency",i:"🔀"},{t:"Microservices",i:"🔬"},{t:"Message Queue",i:"📨"},{t:"GraphQL",i:"💠"},
+  {t:"Cloud asoslari",i:"☁️"},{t:"AWS/GCP/Azure",i:"🌩️"},{t:"Serverless",i:"⚡"},{t:"Monitoring",i:"📊"},{t:"Performance",i:"🏎️"},
+  {t:"Ilg'or algoritmlar",i:"🧮"},{t:"Matematik",i:"📐"},{t:"Kriptografiya",i:"🔑"},{t:"Machine Learning",i:"🤖"},{t:"Yakuniy amaliyot",i:"🎓"}
+];
+
+const WORDS_DB = {
+  0:[{en:"variable",uz:"o'zgaruvchi",ex:"A variable stores a value in memory."},{en:"declare",uz:"e'lon qilish",ex:"Declare a variable before using it."},{en:"assign",uz:"qiymat berish",ex:"Assign the value 5 to x."},{en:"constant",uz:"o'zgarmas",ex:"A constant cannot be changed after declaration."},{en:"identifier",uz:"identifikator",ex:"An identifier is the name of a variable."},{en:"scope",uz:"qamrov",ex:"The scope defines where a variable is accessible."},{en:"global",uz:"global",ex:"A global variable is accessible everywhere."},{en:"local",uz:"mahalliy",ex:"A local variable exists only inside a function."},{en:"initialize",uz:"boshlang'ich qiymat berish",ex:"Initialize the variable before use."},{en:"undefined",uz:"aniqlanmagan",ex:"An undefined variable has no value."},{en:"null",uz:"bo'sh qiymat",ex:"Null means the value is intentionally empty."},{en:"shadow",uz:"yashirish",ex:"A local variable can shadow a global one."},{en:"reassign",uz:"qayta qiymat berish",ex:"You can reassign a variable a new value."}],
+  1:[{en:"integer",uz:"butun son",ex:"An integer is a whole number like 5 or -3."},{en:"float",uz:"kasr son",ex:"A float represents decimal numbers like 3.14."},{en:"string",uz:"matn",ex:"A string is a sequence of characters."},{en:"boolean",uz:"mantiqiy",ex:"A boolean is either true or false."},{en:"character",uz:"belgi",ex:"A character is a single letter or symbol."},{en:"byte",uz:"bayt",ex:"A byte contains 8 bits of data."},{en:"type casting",uz:"tur o'zgartirish",ex:"Type casting converts one data type to another."},{en:"primitive",uz:"ibtidoiy tur",ex:"Integer and boolean are primitive types."},{en:"reference type",uz:"havola tur",ex:"Objects are reference types in most languages."},{en:"overflow",uz:"toshib ketish",ex:"Overflow happens when a value exceeds the max limit."},{en:"immutable",uz:"o'zgartirib bo'lmaydigan",ex:"Strings are immutable in Python."},{en:"mutable",uz:"o'zgartirilishi mumkin",ex:"Lists are mutable data structures."}],
+  2:[{en:"operator",uz:"operator",ex:"The + operator adds two numbers."},{en:"operand",uz:"operand",ex:"In 3+5, the numbers 3 and 5 are operands."},{en:"expression",uz:"ifoda",ex:"3 + 4 is an expression."},{en:"comparison",uz:"solishtirish",ex:"The == operator is used for comparison."},{en:"logical",uz:"mantiqiy",ex:"Logical operators include AND, OR, NOT."},{en:"bitwise",uz:"bit bo'yicha",ex:"Bitwise operators work on individual bits."},{en:"increment",uz:"oshirish",ex:"x++ increments x by 1."},{en:"decrement",uz:"kamaytirish",ex:"x-- decrements x by 1."},{en:"modulo",uz:"qoldiq",ex:"10 % 3 returns 1 as the modulo."},{en:"ternary",uz:"uchlik operator",ex:"x > 0 ? 'positive' : 'negative' is a ternary."},{en:"precedence",uz:"ustunlik",ex:"Multiplication has higher precedence than addition."},{en:"concatenate",uz:"birlashtirish",ex:"Use + to concatenate two strings."}],
+  3:[{en:"condition",uz:"shart",ex:"The condition must be true for the block to run."},{en:"if statement",uz:"if iborasi",ex:"An if statement runs code when the condition is true."},{en:"else",uz:"aks holda",ex:"The else block runs when the condition is false."},{en:"else if",uz:"aks holda agar",ex:"Use else if to check multiple conditions."},{en:"switch",uz:"switch",ex:"A switch statement compares a value to multiple cases."},{en:"case",uz:"holat",ex:"Each case in a switch handles a specific value."},{en:"default",uz:"standart",ex:"The default case runs if no other case matches."},{en:"nested",uz:"ichma-ich",ex:"Nested conditions are placed inside other conditions."},{en:"truthy",uz:"to'g'ri qiymat",ex:"In JavaScript, non-zero values are truthy."},{en:"falsy",uz:"noto'g'ri qiymat",ex:"0 and empty string are falsy values."},{en:"short-circuit",uz:"qisqa tutashuv",ex:"Short-circuit evaluation stops at the first false value."},{en:"branching",uz:"tarmoqlanish",ex:"Branching changes program flow based on conditions."}],
+  4:[{en:"loop",uz:"sikl",ex:"A loop repeats a block of code."},{en:"iteration",uz:"takrorlash",ex:"Each run of a loop is one iteration."},{en:"for loop",uz:"for sikli",ex:"A for loop runs a fixed number of times."},{en:"while loop",uz:"while sikli",ex:"A while loop runs while the condition is true."},{en:"do while",uz:"do while sikli",ex:"A do-while loop runs at least once."},{en:"break",uz:"to'xtatish",ex:"Break exits the current loop immediately."},{en:"continue",uz:"davom ettirish",ex:"Continue skips the rest of the current iteration."},{en:"infinite loop",uz:"cheksiz sikl",ex:"An infinite loop never stops running."},{en:"counter",uz:"hisoblagich",ex:"A counter tracks the number of iterations."},{en:"range",uz:"diapazon",ex:"range(10) creates numbers from 0 to 9."},{en:"iterate",uz:"takrorlash",ex:"Iterate over each item in the list."},{en:"nested loop",uz:"ichma-ich sikl",ex:"A nested loop has a loop inside another loop."}],
+  5:[{en:"function",uz:"funksiya",ex:"A function is a reusable block of code."},{en:"define",uz:"aniqlash",ex:"Define a function before calling it."},{en:"call",uz:"chaqirish",ex:"Call the function to execute its code."},{en:"invoke",uz:"ishga tushirish",ex:"Invoke the function with parentheses."},{en:"argument",uz:"argument",ex:"Pass arguments when calling a function."},{en:"parameter",uz:"parametr",ex:"Parameters are defined in the function signature."},{en:"return",uz:"qaytarish",ex:"Use return to send a value back from a function."},{en:"void",uz:"hech narsa qaytarmaydigan",ex:"A void function returns nothing."},{en:"built-in",uz:"o'rnatilgan",ex:"print() is a built-in function."},{en:"callback",uz:"qayta chaqirish",ex:"A callback is a function passed to another function."},{en:"higher-order",uz:"yuqori tartibli",ex:"A higher-order function takes or returns functions."},{en:"lambda",uz:"lambda",ex:"A lambda is a short anonymous function."}],
+  6:[{en:"parameter",uz:"parametr",ex:"Define parameters in the function declaration."},{en:"default parameter",uz:"standart parametr",ex:"A default parameter has a fallback value."},{en:"keyword argument",uz:"kalit so'z argumenti",ex:"Pass keyword arguments by name."},{en:"positional",uz:"joylashuv bo'yicha",ex:"Positional arguments match parameter order."},{en:"rest parameter",uz:"qolgan parametrlar",ex:"Rest parameters collect extra arguments."},{en:"spread",uz:"tarqatish",ex:"Spread an array to pass as arguments."},{en:"overload",uz:"haddan ziyod yuklash",ex:"Overload a function for different parameter types."},{en:"signature",uz:"imzo",ex:"A function signature defines its name and parameters."},{en:"arity",uz:"argumentlar soni",ex:"Arity is the number of arguments a function takes."},{en:"variadic",uz:"o'zgaruvchan argumentlar",ex:"A variadic function accepts any number of arguments."},{en:"optional",uz:"ixtiyoriy",ex:"Optional parameters can be skipped."},{en:"pass by value",uz:"qiymat bo'yicha uzatish",ex:"Primitives are passed by value."}],
+  7:[{en:"return value",uz:"qaytariladigan qiymat",ex:"The return value is the result of the function."},{en:"return type",uz:"qaytarish turi",ex:"Declare the return type in typed languages."},{en:"output",uz:"chiqish",ex:"The function output is used by the caller."},{en:"result",uz:"natija",ex:"Store the result in a variable."},{en:"multiple return",uz:"ko'p qaytarish",ex:"Some languages allow multiple return values."},{en:"early return",uz:"erta qaytish",ex:"An early return exits the function early."},{en:"side effect",uz:"yon ta'sir",ex:"A side effect modifies state outside the function."},{en:"pure function",uz:"sof funksiya",ex:"A pure function has no side effects."},{en:"tuple",uz:"kortej",ex:"Return a tuple to send multiple values."},{en:"chain",uz:"zanjir",ex:"Chain function calls for cleaner code."},{en:"memoize",uz:"yodlab qolish",ex:"Memoize to cache function return values."},{en:"expression return",uz:"ifoda qaytarish",ex:"Arrow functions return expressions directly."}],
+  8:[{en:"comment",uz:"izoh",ex:"Add a comment to explain your code."},{en:"inline comment",uz:"qator ichi izohi",ex:"An inline comment follows the code on the same line."},{en:"block comment",uz:"blok izohi",ex:"A block comment spans multiple lines."},{en:"documentation",uz:"hujjat",ex:"Good documentation helps other developers."},{en:"docstring",uz:"hujjat satri",ex:"A docstring describes a function."},{en:"TODO",uz:"qilinishi kerak",ex:"Mark incomplete sections with TODO comments."},{en:"deprecated",uz:"eskirgan",ex:"Deprecated functions should not be used."},{en:"readable",uz:"o'qilishi oson",ex:"Write readable code with clear names."},{en:"annotation",uz:"izoh belgisi",ex:"Use annotations to describe function behavior."},{en:"convention",uz:"kelishuv",ex:"Follow naming conventions for clean code."},{en:"style guide",uz:"uslub yo'riqnomasi",ex:"A style guide enforces consistent code formatting."},{en:"camelCase",uz:"tuyaqush uslubi",ex:"Use camelCase for variable names in JavaScript."}],
+  9:[{en:"print",uz:"chop etish",ex:"Use print() to display output."},{en:"console",uz:"konsol",ex:"Log messages to the console for debugging."},{en:"output",uz:"chiqish",ex:"The program output is displayed on screen."},{en:"input",uz:"kirish",ex:"Read user input from the keyboard."},{en:"format",uz:"formatlash",ex:"Format the output using f-strings."},{en:"display",uz:"ko'rsatish",ex:"Display the result to the user."},{en:"prompt",uz:"so'rov",ex:"A prompt asks the user to enter data."},{en:"log",uz:"jurnal yozish",ex:"Log the error message for debugging."},{en:"standard output",uz:"standart chiqish",ex:"print() writes to standard output."},{en:"buffer",uz:"bufer",ex:"Output is stored in a buffer before printing."},{en:"stderr",uz:"xato chiqish",ex:"Errors are written to stderr."},{en:"parse",uz:"tahlil qilish",ex:"Parse the input string to extract data."}],
+  10:[{en:"array",uz:"massiv",ex:"An array stores multiple values of the same type."},{en:"element",uz:"element",ex:"Access each element by its index."},{en:"index",uz:"indeks",ex:"Arrays start at index 0."},{en:"length",uz:"uzunlik",ex:"The length of an array is the number of elements."},{en:"append",uz:"qo'shish",ex:"Append an item to the end of the list."},{en:"insert",uz:"kiritish",ex:"Insert an element at a specific index."},{en:"remove",uz:"olib tashlash",ex:"Remove the element from the array."},{en:"slice",uz:"qirqish",ex:"Slice the array to get a subset."},{en:"sort",uz:"saralash",ex:"Sort the array in ascending order."},{en:"reverse",uz:"teskari aylantirish",ex:"Reverse the order of array elements."},{en:"multidimensional",uz:"ko'p o'lchamli",ex:"A 2D array is a multidimensional array."},{en:"flatten",uz:"tekislash",ex:"Flatten a nested array into a single array."}],
+  11:[{en:"object",uz:"ob'ekt",ex:"An object has properties and methods."},{en:"property",uz:"xususiyat",ex:"Access a property using dot notation."},{en:"method",uz:"metod",ex:"A method is a function inside an object."},{en:"key",uz:"kalit",ex:"Access a value using its key."},{en:"value",uz:"qiymat",ex:"Each key maps to a value."},{en:"dot notation",uz:"nuqta belgisi",ex:"Use dot notation to access properties."},{en:"destructure",uz:"parchalash",ex:"Destructure an object to extract values."},{en:"spread",uz:"tarqatish",ex:"Spread an object to copy its properties."},{en:"merge",uz:"birlashtirish",ex:"Merge two objects into one."},{en:"freeze",uz:"muzlatish",ex:"Freeze an object to prevent changes."},{en:"prototype",uz:"prototip",ex:"All JS objects inherit from a prototype."},{en:"iterate",uz:"aylanib chiqish",ex:"Iterate over object keys and values."}],
+  20:[{en:"class",uz:"sinf",ex:"A class is a blueprint for creating objects."},{en:"object",uz:"ob'ekt",ex:"An object is an instance of a class."},{en:"instance",uz:"namuna",ex:"Create an instance using the new keyword."},{en:"attribute",uz:"atribut",ex:"An attribute stores data in a class."},{en:"method",uz:"metod",ex:"A method defines behavior in a class."},{en:"constructor",uz:"konstruktor",ex:"The constructor initializes a new object."},{en:"instantiate",uz:"namuna yaratish",ex:"Instantiate the class to create an object."},{en:"field",uz:"maydon",ex:"A field stores state inside a class."},{en:"self/this",uz:"o'zi/bu",ex:"Use self or this to refer to the current object."},{en:"member",uz:"a'zo",ex:"A class member is a field or method."},{en:"blueprint",uz:"chizma",ex:"A class acts as a blueprint for objects."},{en:"model",uz:"model",ex:"Create a model class to represent data."}],
+  21:[{en:"inheritance",uz:"meros olish",ex:"A child class inherits from a parent class."},{en:"parent class",uz:"ota sinf",ex:"The parent class provides base functionality."},{en:"child class",uz:"bola sinf",ex:"A child class extends the parent class."},{en:"extend",uz:"kengaytirish",ex:"Use extends to create a subclass."},{en:"super",uz:"ota",ex:"Call super() to invoke the parent constructor."},{en:"override",uz:"qayta yozish",ex:"Override a method to change its behavior."},{en:"subclass",uz:"kichik sinf",ex:"A subclass is a specialized version of a class."},{en:"hierarchy",uz:"ierarxiya",ex:"Classes form an inheritance hierarchy."},{en:"reuse",uz:"qayta foydalanish",ex:"Inheritance promotes code reuse."},{en:"is-a",uz:"bu tur",ex:"A Dog is-a Animal — that's inheritance."},{en:"multilevel",uz:"ko'p darajali",ex:"Multilevel inheritance creates a chain of classes."},{en:"multiple inheritance",uz:"ko'p meros",ex:"Some languages support multiple inheritance."}],
+  30:[{en:"sort",uz:"saralash",ex:"Sorting arranges data in order."},{en:"bubble sort",uz:"pufak saralash",ex:"Bubble sort compares adjacent elements."},{en:"selection sort",uz:"tanlab saralash",ex:"Selection sort finds the minimum each pass."},{en:"insertion sort",uz:"kiritib saralash",ex:"Insertion sort builds the sorted list one item at a time."},{en:"merge sort",uz:"birlashtirish saralash",ex:"Merge sort divides and merges sorted halves."},{en:"quick sort",uz:"tez saralash",ex:"Quick sort uses a pivot element to partition."},{en:"heap sort",uz:"heap saralash",ex:"Heap sort uses a binary heap."},{en:"stable sort",uz:"barqaror saralash",ex:"A stable sort preserves the order of equal elements."},{en:"in-place",uz:"joyida",ex:"In-place sorting uses no extra memory."},{en:"pivot",uz:"markaziy element",ex:"Quick sort picks a pivot to split the array."},{en:"partition",uz:"bo'lish",ex:"Partition divides an array into two parts."},{en:"time complexity",uz:"vaqt murakkabligi",ex:"Merge sort has O(n log n) time complexity."}],
+  40:[{en:"HTML",uz:"Gipermatn belgilash tili",ex:"HTML defines the structure of a web page."},{en:"tag",uz:"teg",ex:"An HTML tag wraps content like <p> or <div>."},{en:"element",uz:"element",ex:"An element is an opening and closing tag with content."},{en:"attribute",uz:"atribut",ex:"Attributes provide extra info about HTML elements."},{en:"DOM",uz:"Hujjat ob'ekt modeli",ex:"The DOM is a tree of HTML elements."},{en:"semantic",uz:"semantik",ex:"Semantic HTML uses meaningful tags like header."},{en:"hyperlink",uz:"giperhavolа",ex:"A hyperlink navigates to another page."},{en:"form",uz:"forma",ex:"A form collects user input."},{en:"viewport",uz:"ko'rinish maydoni",ex:"Set the viewport for mobile-friendly pages."},{en:"render",uz:"ko'rsatish",ex:"The browser renders HTML into a visible page."},{en:"metadata",uz:"meta ma'lumot",ex:"Metadata in head describes the page."},{en:"template",uz:"shablon",ex:"An HTML template defines reusable markup."}],
+  50:[{en:"SQL",uz:"Tuzilgan so'rovlar tili",ex:"SQL is used to query databases."},{en:"query",uz:"so'rov",ex:"Write a query to fetch data."},{en:"table",uz:"jadval",ex:"Data is stored in rows and columns in a table."},{en:"row",uz:"qator",ex:"Each row represents one record."},{en:"column",uz:"ustun",ex:"Each column holds one type of data."},{en:"primary key",uz:"asosiy kalit",ex:"A primary key uniquely identifies each row."},{en:"foreign key",uz:"tashqi kalit",ex:"A foreign key links two tables."},{en:"SELECT",uz:"tanlash",ex:"Use SELECT to retrieve data."},{en:"INSERT",uz:"kiritish",ex:"Use INSERT to add new rows."},{en:"UPDATE",uz:"yangilash",ex:"Use UPDATE to change existing data."},{en:"DELETE",uz:"o'chirish",ex:"Use DELETE to remove rows."},{en:"WHERE",uz:"qayerda",ex:"Use WHERE to filter results."},{en:"JOIN",uz:"birlashtirish",ex:"JOIN combines data from multiple tables."}],
+  60:[{en:"git",uz:"git",ex:"Git is a version control system."},{en:"repository",uz:"ombor",ex:"A repository stores all project files and history."},{en:"commit",uz:"saqlash",ex:"Commit your changes with a descriptive message."},{en:"branch",uz:"tarmoq",ex:"Create a branch to work on a new feature."},{en:"merge",uz:"birlashtirish",ex:"Merge the branch when the feature is done."},{en:"clone",uz:"nusxa olish",ex:"Clone a repository to your local machine."},{en:"push",uz:"yuborish",ex:"Push your commits to the remote repository."},{en:"pull",uz:"olish",ex:"Pull the latest changes from the remote."},{en:"fetch",uz:"yuklash",ex:"Fetch downloads changes without merging."},{en:"conflict",uz:"ziddiyat",ex:"Resolve a conflict when two edits clash."},{en:"stash",uz:"vaqtincha saqlash",ex:"Stash your changes to switch branches."},{en:"rebase",uz:"qayta asoslash",ex:"Rebase rewrites commit history."}],
+  70:[{en:"process",uz:"jarayon",ex:"A process is a running program."},{en:"thread",uz:"ip",ex:"A thread is a unit of execution."},{en:"kernel",uz:"yadro",ex:"The kernel manages system resources."},{en:"memory",uz:"xotira",ex:"Programs store data in memory."},{en:"RAM",uz:"operativ xotira",ex:"RAM holds data for running programs."},{en:"CPU",uz:"protsessor",ex:"The CPU executes program instructions."},{en:"scheduler",uz:"rejalashtiruvchi",ex:"The scheduler decides which process runs next."},{en:"deadlock",uz:"o'lik qulf",ex:"A deadlock occurs when processes wait for each other."},{en:"semaphore",uz:"semafor",ex:"A semaphore controls access to shared resources."},{en:"interrupt",uz:"uzilish",ex:"An interrupt pauses the CPU to handle an event."},{en:"context switch",uz:"kontekst almashtirish",ex:"Context switching pauses one process to run another."},{en:"daemon",uz:"fon jarayon",ex:"A daemon runs in the background."}],
+  80:[{en:"async",uz:"asinxron",ex:"Async code runs without blocking."},{en:"await",uz:"kutish",ex:"Use await to wait for a promise to resolve."},{en:"promise",uz:"va'da",ex:"A promise represents a future value."},{en:"callback",uz:"qayta chaqirish",ex:"A callback runs after an async task completes."},{en:"event loop",uz:"hodisalar sikli",ex:"The event loop handles async tasks."},{en:"concurrent",uz:"parallel",ex:"Concurrent tasks run at the same time."},{en:"blocking",uz:"to'suvchi",ex:"Blocking code stops execution until done."},{en:"non-blocking",uz:"to'suvchi bo'lmagan",ex:"Non-blocking code lets other code run."},{en:"thread-safe",uz:"ip xavfsiz",ex:"Thread-safe code works correctly with multiple threads."},{en:"race condition",uz:"poyga holati",ex:"A race condition occurs when threads compete."},{en:"mutex",uz:"o'zaro istisno",ex:"A mutex prevents multiple threads from accessing data."},{en:"coroutine",uz:"koroutin",ex:"A coroutine is a cooperative async function."}],
+  90:[{en:"algorithm",uz:"algoritm",ex:"An algorithm is a step-by-step problem-solving process."},{en:"complexity",uz:"murakkablik",ex:"Analyze the time and space complexity."},{en:"optimization",uz:"optimallashtirish",ex:"Optimize the algorithm to run faster."},{en:"heuristic",uz:"evristik",ex:"A heuristic gives a good-enough solution quickly."},{en:"greedy",uz:"ochko'z",ex:"A greedy algorithm makes locally optimal choices."},{en:"memoization",uz:"yodlab qolish",ex:"Memoization caches computed results."},{en:"tabulation",uz:"jadvallashtirish",ex:"Tabulation fills a DP table bottom-up."},{en:"subproblem",uz:"kichik muammo",ex:"Break the problem into subproblems."},{en:"optimal",uz:"optimal",ex:"Find the optimal solution with least cost."},{en:"NP-hard",uz:"NP-qiyin",ex:"NP-hard problems have no efficient solution."},{en:"approximation",uz:"yaqinlashish",ex:"Use an approximation for NP-hard problems."},{en:"reduction",uz:"kamaytirish",ex:"Reduce one problem to another to solve it."}],
+  99:[{en:"architecture",uz:"arxitektura",ex:"Good software architecture is scalable."},{en:"scalability",uz:"kengaytirilishi",ex:"Design for scalability from the start."},{en:"reliability",uz:"ishonchlilik",ex:"A reliable system handles failures gracefully."},{en:"maintainability",uz:"qo'llab-quvvatlanishi",ex:"Write code that is easy to maintain."},{en:"refactor",uz:"qayta ishlash",ex:"Refactor code to improve its structure."},{en:"technical debt",uz:"texnik qarz",ex:"Technical debt slows future development."},{en:"code review",uz:"kod ko'rib chiqish",ex:"Code review improves code quality."},{en:"benchmark",uz:"o'lchov",ex:"Benchmark your code to find bottlenecks."},{en:"profiling",uz:"profillashtirish",ex:"Profiling shows which functions are slowest."},{en:"latency",uz:"kechikish",ex:"Reduce latency for better performance."},{en:"throughput",uz:"o'tkazuvchanlik",ex:"Throughput measures how much work is done per second."},{en:"bottleneck",uz:"tor joy",ex:"A bottleneck slows the entire system."},{en:"trade-off",uz:"o'zaro murosa",ex:"Every architectural decision involves trade-offs."}]
+};
+
+function getWordsForLevel(idx){
+  const keys=Object.keys(WORDS_DB).map(Number).sort((a,b)=>a-b);
+  for(let i=keys.length-1;i>=0;i--){if(idx>=keys[i])return WORDS_DB[keys[i]];}
+  return WORDS_DB[0];
+}
+
+let state={xp:0,streak:0,completedLevels:{},totalCorrect:0,totalAttempts:0,customWords:{},lastDay:''};
+try{const s=localStorage.getItem('devwords_v2');if(s)state={...state,...JSON.parse(s)};}catch(e){}
+function save(){try{localStorage.setItem('devwords_v2',JSON.stringify(state));}catch(e){}}
+
+let curLevel=0,curMode='flash',curWords=[];
+let _fws=[],_fi=0,_fflip=false;
+let _qws=[],_qi=0,_qs=0,_qa=false;
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  if(id==='s-home')renderHome();
+  if(id==='s-custom')renderCustomSelect();
+}
+
+function renderHome(){
+  const maxUnlocked=Math.max(0,...Object.keys(state.completedLevels).map(Number));
+  const unlockCount=Object.keys(state.completedLevels).length;
+  document.getElementById('h-streak').textContent=state.streak;
+  document.getElementById('h-xp').textContent=state.xp;
+  document.getElementById('st-lvl').textContent=unlockCount+1;
+  const customTotal=Object.values(state.customWords||{}).reduce((a,v)=>a+v.length,0);
+  const baseTotal=Object.values(WORDS_DB).reduce((a,v)=>a+v.length,0);
+  document.getElementById('st-words').textContent=baseTotal+customTotal;
+  document.getElementById('st-done').textContent=unlockCount;
+  const acc=state.totalAttempts?Math.round(state.totalCorrect/state.totalAttempts*100):0;
+  document.getElementById('st-acc').textContent=acc+'%';
+  const grid=document.getElementById('level-grid');
+  grid.innerHTML='';
+  LEVELS_META.forEach((lm,i)=>{
+    const done=!!state.completedLevels[i];
+    const locked=i>0&&!done&&!state.completedLevels[i-1]&&i>unlockCount;
+    const current=i===unlockCount&&!done;
+    const stars=state.completedLevels[i]||0;
+    const div=document.createElement('div');
+    div.className='lvl-card'+(done?' done':'')+(locked?' locked':'')+(current?' current':'');
+    let badge='';
+    if(done) badge=`<div class="lvl-badge done-b">✓</div>`;
+    else if(locked) badge=`<div class="lvl-badge lock-b">🔒</div>`;
+    else if(current) badge=`<div class="lvl-badge cur-b">▶</div>`;
+    div.innerHTML=`${badge}<div class="lvl-icon">${lm.i}</div><div class="lvl-num">Level ${i+1}</div><div class="lvl-title">${lm.t}</div>${done?`<div class="lvl-stars" style="color:#fac86d">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`:''}`;
+    if(!locked)div.onclick=()=>openLevel(i);
+    grid.appendChild(div);
+  });
+}
+
+function openLevel(idx){
+  curLevel=idx;
+  const custom=state.customWords&&state.customWords[idx]?state.customWords[idx]:[];
+  curWords=[...getWordsForLevel(idx),...custom];
+  const lm=LEVELS_META[idx];
+  const stars=state.completedLevels[idx]||0;
+  document.getElementById('lv-header').innerHTML=`
+    <div class="level-icon-big">${lm.i}</div>
+    <div class="level-info">
+      <div class="level-num-label">LEVEL ${idx+1}</div>
+      <div class="level-name">${lm.t}</div>
+      <div class="level-count">${curWords.length} ta so'z ${stars?'· '+'★'.repeat(stars)+'☆'.repeat(3-stars):''}</div>
+    </div>`;
+  setMode('flash');
+  showScreen('s-level');
+}
+
+function setMode(m){
+  curMode=m;
+  ['flash','quiz','words'].forEach(x=>{
+    document.getElementById('mb-'+x).classList.toggle('active',x===m);
+    document.getElementById('lv-'+x).style.display=x===m?'block':'none';
+  });
+  if(m==='flash')initFlash();
+  if(m==='quiz')initQuiz();
+  if(m==='words')renderWords();
+}
+
+function initFlash(){
+  _fws=[...curWords].sort(()=>Math.random()-0.5);
+  _fi=0;_fflip=false;
+  renderFlashCard();
+}
+
+function renderFlashCard(){
+  const el=document.getElementById('lv-flash');
+  if(!_fws.length){el.innerHTML='<div class="empty">So\'z yo\'q</div>';return;}
+  const pct=Math.round((_fi+1)/_fws.length*100);
+  const w=_fws[_fi];
+  el.innerHTML=`
+    <div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
+    <div class="flash-wrap" id="fcard" onclick="flipFlash()">
+      <div id="ffront">
+        <div class="flash-word">${w.en}</div>
+        <div class="flash-hint">// tap to reveal</div>
+      </div>
+      <div id="fback" style="display:none">
+        <div class="flash-uz">${w.uz}</div>
+        <div class="flash-ex">${w.ex||''}</div>
+      </div>
+    </div>
+    <div class="flash-nav">
+      <button class="btn sm" onclick="prevFlash()">←</button>
+      <button class="btn sm" onclick="flashSpeak()" style="color:var(--accent);border-color:var(--accent)">🔊 Audio</button>
+      <span class="flash-count">${_fi+1} / ${_fws.length}</span>
+      <button class="btn sm" onclick="nextFlash()">→</button>
+    </div>
+    <div class="flash-actions" id="factions">
+      <button class="btn red-btn" onclick="markFlash(false)">✗ Bilmadim</button>
+      <button class="btn green-btn" onclick="markFlash(true)">✓ Bildim</button>
+    </div>`;
+}
+
+function flipFlash(){
+  _fflip=!_fflip;
+  document.getElementById('ffront').style.display=_fflip?'none':'block';
+  document.getElementById('fback').style.display=_fflip?'block':'none';
+  if(_fflip){document.getElementById('factions').classList.add('show');speak(_fws[_fi].en);}
+  else{document.getElementById('factions').classList.remove('show');}
+}
+function flashSpeak(){speak(_fws[_fi].en);}
+function nextFlash(){_fi=(_fi+1)%_fws.length;_fflip=false;renderFlashCard();}
+function prevFlash(){_fi=(_fi-1+_fws.length)%_fws.length;_fflip=false;renderFlashCard();}
+function markFlash(knew){
+  state.totalAttempts++;if(knew)state.totalCorrect++;save();nextFlash();
+}
+
+// Mobile-safe speak: waits for voices and handles iOS unlock
+let _ttsReady=false;
+function unlockTTS(){
+  if(_ttsReady||!window.speechSynthesis)return;
+  const u=new SpeechSynthesisUtterance('');
+  speechSynthesis.speak(u);
+  _ttsReady=true;
+}
+document.addEventListener('touchstart',unlockTTS,{once:true});
+document.addEventListener('click',unlockTTS,{once:true});
+
+function speak(w){
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  function doSpeak(){
+    const voices=speechSynthesis.getVoices();
+    const u=new SpeechSynthesisUtterance(w);
+    u.lang='en-US'; u.rate=0.85;
+    // pick English voice if available
+    const enVoice=voices.find(v=>v.lang.startsWith('en'));
+    if(enVoice)u.voice=enVoice;
+    speechSynthesis.speak(u);
+  }
+  if(speechSynthesis.getVoices().length>0){doSpeak();}
+  else{speechSynthesis.onvoiceschanged=()=>{speechSynthesis.onvoiceschanged=null;doSpeak();};}
+}
+
+function initQuiz(){
+  _qws=[...curWords].sort(()=>Math.random()-0.5).slice(0,Math.min(10,curWords.length));
+  _qi=0;_qs=0;_qa=false;
+  renderQuizQ();
+}
+
+function renderQuizQ(){
+  const el=document.getElementById('lv-quiz');
+  if(_qi>=_qws.length){endQuiz();return;}
+  const w=_qws[_qi];
+  const pool=curWords.length>=4?curWords:getWordsForLevel(Math.max(0,curLevel-1));
+  const wrong=pool.filter(x=>x.en!==w.en).sort(()=>Math.random()-0.5).slice(0,3);
+  const opts=[w,...wrong].sort(()=>Math.random()-0.5);
+  const pct=Math.round(_qi/_qws.length*100);
+  speak(w.en);
+  el.innerHTML=`
+    <div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
+    <p style="text-align:center;font-size:12px;color:var(--text3);font-family:'Space Mono',monospace;margin-bottom:16px">${_qi+1} / ${_qws.length}</p>
+    <div class="quiz-question">
+      ${w.en}
+      <button class="quiz-audio-btn" onclick="speak('${w.en.replace(/'/g,"\\'")}')">🔊</button>
+    </div>
+    <div class="quiz-opts">
+      ${opts.map(o=>`<button class="quiz-opt" onclick="answerQ('${o.uz.replace(/'/g,"\\'")}','${w.uz.replace(/'/g,"\\'")}',this)">${o.uz}</button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="qfb"></div>`;
+}
+
+function answerQ(chosen,correct,btn){
+  if(_qa)return;_qa=true;
+  const right=chosen===correct;
+  if(right){_qs++;btn.classList.add('ok');}
+  else{
+    btn.classList.add('no');
+    document.querySelectorAll('.quiz-opt').forEach(b=>{if(b.textContent.trim()===correct)b.classList.add('ok');});
+    document.getElementById('qfb').textContent='// to\'g\'ri: '+correct;
+  }
+  state.totalAttempts++;if(right)state.totalCorrect++;save();
+  document.querySelectorAll('.quiz-opt').forEach(b=>b.disabled=true);
+  _qa=false;
+  setTimeout(()=>{_qi++;renderQuizQ();},1000);
+}
+
+function endQuiz(){
+  const pct=Math.round(_qs/_qws.length*100);
+  const stars=pct>=90?3:pct>=70?2:pct>=50?1:0;
+  if(stars>0){
+    const prev=state.completedLevels[curLevel]||0;
+    if(stars>prev)state.completedLevels[curLevel]=stars;
+    state.xp+=stars*10+_qs*5;
+    const today=new Date().toDateString();
+    if(state.lastDay!==today){state.streak++;state.lastDay=today;}
+  }
+  save();
+  document.getElementById('h-xp').textContent=state.xp;
+  document.getElementById('h-streak').textContent=state.streak;
+  const msgs=['Mashq qiling! 💪','Yaxshi! 👍','Zo\'r! 🔥','Ustasiz! 🎉'];
+  const earned=stars*10+_qs*5;
+  document.getElementById('lv-quiz').innerHTML=`
+    <div class="result-box">
+      <div class="result-score" style="color:${pct>=70?'var(--green)':'var(--accent2)'}">
+        ${_qs}/${_qws.length}
+      </div>
+      <div class="result-stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+      <div class="result-msg">${msgs[stars]}</div>
+      <div class="result-xp">+${earned} XP qo'shildi</div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn primary" onclick="initQuiz()">Qayta urinish</button>
+        <button class="btn" onclick="showScreen('s-home')">Levellar</button>
+        ${curLevel<99&&stars>0?`<button class="btn green-btn" onclick="openLevel(${curLevel+1})">Keyingi → </button>`:''}
+      </div>
+    </div>`;
+}
+
+function renderWords(){
+  const el=document.getElementById('lv-words');
+  if(!curWords.length){el.innerHTML='<div class="empty">So\'z yo\'q</div>';return;}
+  el.innerHTML=`<div class="word-list">${curWords.map(w=>`
+    <div class="word-row">
+      <div class="w-en">${w.en}</div>
+      <div class="w-uz">${w.uz}</div>
+      <div class="w-ex">${w.ex||''}</div>
+      <button class="audio-btn" onclick="speak('${w.en.replace(/'/g,"\\'")}')">🔊</button>
+    </div>`).join('')}</div>`;
+}
+
+function renderCustomSelect(){
+  const sel=document.getElementById('c-lvl');
+  sel.innerHTML=LEVELS_META.map((lm,i)=>`<option value="${i}">Level ${i+1}: ${lm.t}</option>`).join('');
+}
+
+function addCustomWord(){
+  const en=document.getElementById('c-en').value.trim();
+  const uz=document.getElementById('c-uz').value.trim();
+  const ex=document.getElementById('c-ex').value.trim();
+  const lvl=parseInt(document.getElementById('c-lvl').value);
+  if(!en||!uz){showToast('❌ So\'z va tarjimani kiriting!');return;}
+  if(!state.customWords)state.customWords={};
+  if(!state.customWords[lvl])state.customWords[lvl]=[];
+  state.customWords[lvl].push({en,uz,ex});
+  save();
+  document.getElementById('c-en').value='';
+  document.getElementById('c-uz').value='';
+  document.getElementById('c-ex').value='';
+  showToast(`✓ Level ${lvl+1} ga qo'shildi!`);
+}
+
+function showToast(msg){
+  const t=document.createElement('div');
+  t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),300)},2200);
+}
+
+renderHome();
+</script>
+</body>
+</html>
